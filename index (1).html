@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>LembreMed - App de Lembretes de Remédios com Som</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #e0eafc 0%, #cfdef3 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            max-width: 650px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 42px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px 24px 24px 24px;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .clock-container {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin-top: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .current-time {
+            font-size: 2.2rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 3px;
+        }
+
+        .current-date {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .main-content {
+            padding: 24px;
+        }
+
+        .form-card {
+            background: #f8faff;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-title {
+            font-weight: 600;
+            color: #1e2f4e;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #2c3e66;
+            margin-bottom: 5px;
+            margin-left: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 28px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.2);
+        }
+
+        .row-2cols {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .row-2cols .input-group {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .sound-select {
+            background: white;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 14px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-add:hover {
+            background: #0f2b4f;
+            transform: scale(0.98);
+        }
+
+        .reminders-section {
+            margin-top: 12px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            color: #1e2f4e;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .reminder-count {
+            background: #cfdef3;
+            padding: 4px 10px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .list-reminders {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .reminder-item {
+            background: white;
+            border-radius: 28px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.2s;
+            border-left: 6px solid #2a5298;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reminder-info {
+            flex: 1;
+        }
+
+        .med-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1f2f4e;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .med-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: #4a5b7a;
+        }
+
+        .med-details span {
+            background: #f0f3fa;
+            padding: 4px 10px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status {
+            font-weight: 500;
+            font-size: 0.75rem;
+            margin-top: 8px;
+            display: inline-block;
+            background: #eef2ff;
+            padding: 4px 10px;
+            border-radius: 30px;
+        }
+
+        .status.tomado {
+            background: #c8f0d1;
+            color: #176b2c;
+        }
+
+        .status.pendente {
+            background: #ffe6cc;
+            color: #b45f06;
+        }
+
+        .sound-badge {
+            background: #e8e0f0;
+            color: #6b3e8f;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-tomar, .btn-delete, .btn-test-sound {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 60px;
+            transition: 0.1s;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-tomar {
+            background: #e6f4ea;
+            color: #2e7d32;
+        }
+
+        .btn-tomar:hover:not(:disabled) {
+            background: #c8e6d9;
+            transform: scale(1.05);
+        }
+
+        .btn-tomar:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-delete {
+            background: #ffe9e9;
+            color: #c62828;
+        }
+
+        .btn-delete:hover {
+            background: #ffcece;
+            transform: scale(1.05);
+        }
+
+        .btn-test-sound {
+            background: #e3f2fd;
+            color: #1565c0;
+            font-size: 1.1rem;
+            width: 42px;
+            height: 42px;
+        }
+
+        .btn-test-sound:hover {
+            background: #bbdef5;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            background: #f9f9fe;
+            border-radius: 40px;
+            padding: 40px 20px;
+            color: #6c7a96;
+        }
+
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #1e3c72;
+            color: #fff;
+            text-align: center;
+            border-radius: 40px;
+            padding: 14px 20px;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 16px;
+            color: #6c7a96;
+            border-top: 1px solid #eef2ff;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            .reminder-item {
+                flex-wrap: wrap;
+            }
+            .btn-group {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+            .current-time {
+                font-size: 1.6rem;
+            }
+            .med-name {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>
+            <span>💊</span> LembreMed
+        </h1>
+        <div class="clock-container">
+            <div class="current-time" id="currentTime">--:--:--</div>
+            <div class="current-date" id="currentDate"></div>
+        </div>
+        <p style="margin-top: 12px; font-size: 0.85rem;">🔔 Sistema de lembretes com som ativado!</p>
+    </div>
+
+    <div class="main-content">
+        <div class="form-card">
+            <div class="form-title">
+                <span>➕</span> Novo lembrete
+            </div>
+            <div class="input-group">
+                <label>💊 Nome do remédio</label>
+                <input type="text" id="medName" placeholder="Ex: Losartana, Dipirona, Insulina..." autocomplete="off">
+            </div>
+            <div class="row-2cols">
+                <div class="input-group">
+                    <label>⏰ Horário</label>
+                    <input type="time" id="medTime" value="08:00">
+                </div>
+                <div class="input-group">
+                    <label>📅 Dosagem</label>
+                    <input type="text" id="dosage" placeholder="Ex: 1 comprimido, 10ml">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>🔊 Som do alerta</label>
+                <select id="soundSelect" class="sound-select">
+                    <option value="default">🔔 Som padrão (Bell)</option>
+                    <option value="gentle">🎵 Suave (Gentle)</option>
+                    <option value="urgent">⚠️ Urgente (Alert)</option>
+                    <option value="meditation">🧘 Calmo (Meditation)</option>
+                    <option value="digital">📱 Digital</option>
+                </select>
+            </div>
+            <button class="btn-add" id="addReminderBtn">
+                <span>✨</span> Criar lembrete com som
+            </button>
+        </div>
+
+        <div class="reminders-section">
+            <div class="section-header">
+                <h2>📋 Seus lembretes</h2>
+                <div class="reminder-count" id="reminderCount">0</div>
+            </div>
+            <div id="reminderList" class="list-reminders">
+                <div class="empty-state">
+                    🌱 Nenhum lembrete por enquanto.<br>Adicione seu primeiro medicamento acima.
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        ⏱️ Alertas com som na hora certa • Botão 🔊 sempre disponível para testar o som
+    </footer>
+</div>
+
+<div id="toastMsg" class="toast">💊 Lembrete!</div>
+
+<script>
+    let reminders = [];
+    let audioContext = null;
+
+    function initAudio() {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+    }
+
+    function playSound(type) {
+        initAudio();
+        const now = audioContext.currentTime;
+        const gainNode = audioContext.createGain();
+        gainNode.connect(audioContext.destination);
+        gainNode.gain.setValueAtTime(0.3, now);
+
+        switch(type) {
+            case 'default':
+                const osc1 = audioContext.createOscillator();
+                osc1.connect(gainNode);
+                osc1.frequency.value = 880;
+                osc1.start(now);
+                osc1.stop(now + 0.3);
+                
+                const osc2 = audioContext.createOscillator();
+                osc2.connect(gainNode);
+                osc2.frequency.value = 1046.5;
+                osc2.start(now + 0.15);
+                osc2.stop(now + 0.45);
+                break;
+                
+            case 'gentle':
+                const gentle = audioContext.createOscillator();
+                gentle.connect(gainNode);
+                gentle.frequency.value = 523.25;
+                gentle.type = 'sine';
+                gentle.start(now);
+                gentle.stop(now + 0.8);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+                break;
+                
+            case 'urgent':
+                for(let i = 0; i < 3; i++) {
+                    const urgent = audioContext.createOscillator();
+                    const urgentGain = audioContext.createGain();
+                    urgent.connect(urgentGain);
+                    urgentGain.connect(audioContext.destination);
+                    urgent.frequency.value = 880;
+                    urgent.type = 'square';
+                    urgentGain.gain.setValueAtTime(0.2, now + i * 0.3);
+                    urgent.start(now + i * 0.3);
+                    urgent.stop(now + i * 0.3 + 0.2);
+                }
+                break;
+                
+            case 'meditation':
+                const med = audioContext.createOscillator();
+                med.connect(gainNode);
+                med.frequency.value = 261.63;
+                med.type = 'sine';
+                med.start(now);
+                med.stop(now + 1.5);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+                break;
+                
+            case 'digital':
+                for(let i = 0; i < 2; i++) {
+                    const digital = audioContext.createOscillator();
+                    const digGain = audioContext.createGain();
+                    digital.connect(digGain);
+                    digGain.connect(audioContext.destination);
+                    digital.frequency.value = 1200;
+                    digital.type = 'triangle';
+                    digGain.gain.setValueAtTime(0.15, now + i * 0.2);
+                    digital.start(now + i * 0.2);
+                    digital.stop(now + i * 0.2 + 0.1);
+                }
+                break;
+        }
+    }
+
+    function loadFromStorage() {
+        const stored = localStorage.getItem('lembremed_data_v3');
+        if(stored) {
+            try {
+                reminders = JSON.parse(stored);
+                reminders = reminders.map(rem => ({
+                    ...rem,
+                    taken: rem.taken || false,
+                    lastNotifiedDate: rem.lastNotifiedDate || null,
+                    sound: rem.sound || 'default'
+                }));
+            } catch(e) { console.warn(e); }
+        }
+        updateReminderList();
+    }
+
+    function saveToStorage() {
+        localStorage.setItem('lembremed_data_v3', JSON.stringify(reminders));
+        updateCounter();
+    }
+
+    function updateCounter() {
+        const countSpan = document.getElementById('reminderCount');
+        if(countSpan) countSpan.innerText = reminders.length;
+    }
+
+    function showToastMessage(msg, duration=3000) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, duration);
+    }
+
+    function updateClock() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('pt-BR');
+        const dateStr = now.toLocaleDateString('pt-BR', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+        document.getElementById('currentTime').textContent = timeStr;
+        document.getElementById('currentDate').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+    }
+
+    function checkRemindersAndNotify() {
+        const now = new Date();
+        const currentHour = now.getHours();
+        const currentMinute = now.getMinutes();
+        const currentTimeStr = `${currentHour.toString().padStart(2,'0')}:${currentMinute.toString().padStart(2,'0')}`;
+        const todayStr = now.toDateString();
+
+        reminders.forEach((rem, index) => {
+            if(rem.taken) return;
+            if(rem.time === currentTimeStr && rem.lastNotifiedDate !== todayStr) {
+                showReminderNotification(rem, index);
+                rem.lastNotifiedDate = todayStr;
+                playSound(rem.sound || 'default');
+                saveToStorage();
+                updateReminderList();
+            }
+        });
+    }
+
+    function showReminderNotification(rem, index) {
+        const toast = document.getElementById('toastMsg');
+        toast.innerHTML = `🔔 ${rem.name} - Hora de tomar! ⏰ ${rem.time}<br>${rem.dosage}`;
+        toast.classList.add('show');
+        
+        if('vibrate' in navigator) {
+            navigator.vibrate([200, 100, 200]);
+        }
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 5000);
+
+        if(Notification.permission === "granted") {
+            new Notification("💊 LembreMed - Hora do remédio", {
+                body: `${rem.name} - ${rem.dosage || 'Tome sua medicação'} às ${rem.time}`,
+                icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e3c72'%3E%3Cpath d='M12 2a9 9 0 0 1 9 9v5l2 2v1H1v-1l2-2v-5a9 9 0 0 1 9-9zM7 18h10v-3a5 5 0 0 0-10 0v3z'/%3E%3C/svg%3E",
+                requireInteraction: true
+            });
+        } else if (Notification.permission !== "denied") {
+            Notification.requestPermission();
+        }
+
+        let originalTitle = document.title;
+        let count = 0;
+        const interval = setInterval(() => {
+            document.title = count % 2 === 0 ? "🔔 HORA DO REMÉDIO! 🔔" : originalTitle;
+            count++;
+            if(count > 6) clearInterval(interval);
+        }, 500);
+        
+        setTimeout(() => {
+            document.title = originalTitle;
+        }, 3000);
+    }
+
+    function addReminder(name, time, dosage, sound) {
+        if(!name.trim()) {
+            showToastMessage("❌ Por favor, digite o nome do remédio.", 2000);
+            return false;
+        }
+        if(!time) {
+            showToastMessage("❌ Selecione um horário válido.", 2000);
+            return false;
+        }
+
+        const newReminder = {
+            id: Date.now(),
+            name: name.trim(),
+            time: time,
+            dosage: dosage.trim() || "Dose padrão",
+            sound: sound || 'default',
+            taken: false,
+            lastNotifiedDate: null,
+            createdAt: new Date().toISOString()
+        };
+        reminders.push(newReminder);
+        saveToStorage();
+        updateReminderList();
+        showToastMessage(`✅ Lembrete para ${newReminder.name} criado com som ${sound}!`, 2500);
+        return true;
+    }
+
+    function markAsTaken(id) {
+        const reminder = reminders.find(r => r.id === id);
+        if(reminder && !reminder.taken) {
+            reminder.taken = true;
+            reminder.takenDate = new Date().toDateString();
+            saveToStorage();
+            updateReminderList();
+            showToastMessage(`🎉 ${reminder.name} marcado como tomado! Parabéns!`, 2500);
+            playSound('gentle');
+        }
+    }
+
+    function deleteReminder(id) {
+        if(confirm("Remover este lembrete permanentemente?")) {
+            reminders = reminders.filter(r => r.id !== id);
+            saveToStorage();
+            updateReminderList();
+            showToastMessage("🗑️ Lembrete removido.", 2000);
+        }
+    }
+
+    function testSound(soundType) {
+        playSound(soundType);
+        showToastMessage(`🔊 Testando som: ${soundType}`, 1500);
+    }
+
+    function resetDailyStatus() {
+        const today = new Date().toDateString();
+        let changed = false;
+        reminders.forEach(rem => {
+            if(rem.taken && (!rem.takenDate || rem.takenDate !== today)) {
+                rem.taken = false;
+                rem.takenDate = null;
+                rem.lastNotifiedDate = null;
+                changed = true;
+            }
+        });
+        if(changed) {
+            saveToStorage();
+            updateReminderList();
+        }
+    }
+
+    function updateReminderList() {
+        const container = document.getElementById('reminderList');
+        if(!container) return;
+
+        if(reminders.length === 0) {
+            container.innerHTML = `<div class="empty-state">✨ Nenhum lembrete ativo. Adicione seu primeiro medicamento!</div>`;
+            updateCounter();
+            return;
+        }
+
+        const sorted = [...reminders].sort((a,b) => a.time.localeCompare(b.time));
+        container.innerHTML = '';
+
+        sorted.forEach(rem => {
+            const statusText = rem.taken ? "✅ Já tomado hoje" : "⏳ Pendente";
+            const statusClass = rem.taken ? "tomado" : "pendente";
+            const soundNames = {
+                'default': '🔔 Padrão',
+                'gentle': '🎵 Suave', 
+                'urgent': '⚠️ Urgente',
+                'meditation': '🧘 Calmo',
+                'digital': '📱 Digital'
+            };
+
+            const div = document.createElement('div');
+            div.className = 'reminder-item';
+            div.innerHTML = `
+                <div class="reminder-info">
+                    <div class="med-name">
+                        💊 ${escapeHtml(rem.name)}
+                        <span class="sound-badge">${soundNames[rem.sound] || '🔔'}</span>
+                    </div>
+                    <div class="med-details">
+                        <span>⏰ ${rem.time}</span>
+                        <span>💧 ${escapeHtml(rem.dosage)}</span>
+                    </div>
+                    <div class="status ${statusClass}">${statusText}</div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-test-sound" data-sound="${rem.sound}" title="Testar som do remédio">🔊</button>
+                    ${!rem.taken ? `<button class="btn-tomar" data-id="${rem.id}" title="Marcar como tomado">✔️</button>` : `<button class="btn-tomar" disabled style="opacity:0.5; cursor:not-allowed;" title="Já tomado hoje">✔️</button>`}
+                    <button class="btn-delete" data-id="${rem.id}" title="Excluir lembrete">🗑️</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+
+        document.querySelectorAll('.btn-tomar').forEach(btn => {
+            if(btn.hasAttribute('data-id') && !btn.disabled) {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    markAsTaken(id);
+                });
+            }
+        });
+
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                deleteReminder(id);
+            });
+        });
+
+        document.querySelectorAll('.btn-test-sound').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const sound = btn.getAttribute('data-sound');
+                testSound(sound);
+            });
+        });
+
+        updateCounter();
+    }
+
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function init() {
+        loadFromStorage();
+        resetDailyStatus();
+        updateClock();
+        setInterval(updateClock, 1000);
+        
+        if (Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        setInterval(() => {
+            resetDailyStatus();
+            checkRemindersAndNotify();
+        }, 10000);
+
+        setTimeout(() => checkRemindersAndNotify(), 1000);
+
+        const addBtn = document.getElementById('addReminderBtn');
+        const medNameInput = document.getElementById('medName');
+        const medTimeInput = document.getElementById('medTime');
+        const dosageInput = document.getElementById('dosage');
+        const soundSelect = document.getElementById('soundSelect');
+
+        addBtn.addEventListener('click', () => {
+            addReminder(medNameInput.value, medTimeInput.value, dosageInput.value, soundSelect.value);
+            medNameInput.value = '';
+            dosageInput.value = '';
+            medNameInput.focus();
+        });
+
+        medNameInput.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') {
+                addReminder(medNameInput.value, medTimeInput.value, dosageInput.value, soundSelect.value);
+                medNameInput.value = '';
+                dosageInput.value = '';
+            }
+        });
+
+        document.body.addEventListener('click', () => {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
